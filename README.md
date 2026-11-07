@@ -10,7 +10,15 @@ Navigate to the project directory and install dependencies with:
 
 ```npm install```
 
-Run main. Feed it an id and the response will be written in the json_outputs directory found in the root of the project.
+Build the TypeScript sources, then run the scraper:
+
+```npm run build```
+
+```npm start```
+
+The scraper parses the page's embedded JSON by default. Pass `--html` to use the CSS selector parser instead (`npm start -- --html`). `--include <fields>` and `--exclude <fields>` choose which fields end up in the output.
+
+Feed it an id and the response will be written in the json_outputs directory found in the root of the project.
 
 ![Enter ID](assets/enter_id.png)
 
