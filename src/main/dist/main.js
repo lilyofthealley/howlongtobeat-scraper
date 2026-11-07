@@ -51,13 +51,15 @@ async function main() {
     const program = new commander_1.Command();
     program
         .option("--exclude <fields>", "Exclude specific fields from output JSON")
-        .option("--include <fields>", "Include specific fields from output JSON");
+        .option("--include <fields>", "Include specific fields from output JSON")
+        .option("--html", "Parse the page with CSS selectors instead of the embedded __NEXT_DATA__ JSON");
     program.parse(process.argv);
     const options = program.opts();
     if (options.exclude && options.include) {
         console.log("Error: the --include and --exclude options are mutually exclusive");
         process.exit(1);
     }
+    howlongtobeat_1.HowLongToBeatParser.setHtmlParser(Boolean(options.html));
     if (options.exclude) {
         howlongtobeat_1.HowLongToBeatParser.excludeFields(options.exclude);
     }
@@ -71,7 +73,7 @@ async function main() {
         console.log(response);
         const formattedJsonResponse = JSON.stringify(response, null, 2);
         const fileName = response.title.replace(/[<>:"\/\\|?*\x00-\x1F]/g, "");
-        const filePath = `..\\..\\json_outputs\\${fileName}.json`;
+        const filePath = `..\\..\\..\\json_outputs\\${fileName}.json`;
         fs.writeFileSync(filePath, formattedJsonResponse);
         console.log(`JSON response has been written to ${fileName}.json`);
         copy_paste_1.default.copy(fileName);

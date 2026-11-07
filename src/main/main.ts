@@ -15,7 +15,11 @@ async function main() {
 
   program
     .option("--exclude <fields>", "Exclude specific fields from output JSON")
-    .option("--include <fields>", "Include specific fields from output JSON");
+    .option("--include <fields>", "Include specific fields from output JSON")
+    .option(
+      "--html",
+      "Parse the page with CSS selectors instead of the embedded __NEXT_DATA__ JSON",
+    );
 
   program.parse(process.argv);
   const options = program.opts();
@@ -26,6 +30,8 @@ async function main() {
     );
     process.exit(1);
   }
+
+  HowLongToBeatParser.setHtmlParser(Boolean(options.html));
 
   if (options.exclude) {
     HowLongToBeatParser.excludeFields(options.exclude);
@@ -44,7 +50,7 @@ async function main() {
       /[<>:"\/\\|?*\x00-\x1F]/g,
       "",
     );
-    const filePath: string = `..\\..\\json_outputs\\${fileName}.json`;
+    const filePath: string = `..\\..\\..\\json_outputs\\${fileName}.json`;
 
     fs.writeFileSync(filePath, formattedJsonResponse);
     console.log(`JSON response has been written to ${fileName}.json`);

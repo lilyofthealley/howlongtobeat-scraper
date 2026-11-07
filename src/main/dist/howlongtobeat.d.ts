@@ -28,13 +28,29 @@ export declare class HowLongToBeatEntry {
     readonly gameplayAllStyles?: number | undefined;
     readonly additionalContent?: string[] | undefined;
     readonly mainGame?: string | undefined;
-    constructor(id: string, title: string, description?: string | undefined, imageUrl?: string | undefined, platforms?: string[] | undefined, genres?: string[] | undefined, developers?: string[] | undefined, publishers?: string[] | undefined, releaseDate?: string | undefined, timeLabels?: Array<string[]> | undefined, gameplayMain?: number | undefined, gameplayMainExtra?: number | undefined, gameplayCompletionist?: number | undefined, gameplayAllStyles?: number | undefined, additionalContent?: string[] | undefined, mainGame?: string | undefined);
+    readonly gameplayCoOp?: number | undefined;
+    readonly gameplayCompetitive?: number | undefined;
+    constructor(id: string, title: string, description?: string | undefined, imageUrl?: string | undefined, platforms?: string[] | undefined, genres?: string[] | undefined, developers?: string[] | undefined, publishers?: string[] | undefined, releaseDate?: string | undefined, timeLabels?: Array<string[]> | undefined, gameplayMain?: number | undefined, gameplayMainExtra?: number | undefined, gameplayCompletionist?: number | undefined, gameplayAllStyles?: number | undefined, additionalContent?: string[] | undefined, mainGame?: string | undefined, gameplayCoOp?: number | undefined, gameplayCompetitive?: number | undefined);
 }
 /**
  * Internal helper class to parse html and create a HowLongToBeatEntry
  */
 export declare class HowLongToBeatParser {
     private static excludedFields;
+    private static useHtmlParser;
+    /**
+     * Switches between the default __NEXT_DATA__ JSON parser (false)
+     * and the CSS selector based html parser (true).
+     */
+    static setHtmlParser(enabled: boolean): void;
+    /**
+     * Parses the detail page into a HowLongToBeatEntry.
+     * Uses the embedded __NEXT_DATA__ JSON by default, or the html selectors if enabled with setHtmlParser.
+     * @param html the html taken directly from the response of the hltb detail page
+     * @param id the hltb internal id
+     * @return HowLongToBeatEntry representing the page
+     */
+    static parseDetails(html: string, id: string): HowLongToBeatEntry;
     /**
      * Parses the passed html to generate an HowLongToBeatyEntry.
      * All the dirty DOM parsing and element traversing is done here.
@@ -42,7 +58,24 @@ export declare class HowLongToBeatParser {
      * @param id the hltb internal id
      * @return HowLongToBeatEntry representing the page
      */
-    static parseDetails(html: string, id: string): HowLongToBeatEntry;
+    private static parseHtml;
+    /**
+     * Parses DLCs (or the main game if a DLC is being scraped) from the html tables.
+     * Shared by the html and __NEXT_DATA__ parsers.
+     */
+    private static parseRelatedGames;
+    /**
+     * Parses the JSON embedded in the page's <script id="__NEXT_DATA__"> tag.
+     * Independent of CSS class names, so it survives markup changes.
+     * Times in the JSON are seconds, rounded here to the nearest half hour
+     * like the html parser's output. Co-op/competitive times come from the html Multi-Player table.
+     */
+    private static parseNextData;
+    /**
+     * Reads the "Multi-Player" table (Co-Op / Competitive rows) and returns
+     * the Average column in hours. Values are 0 when the row is missing or unknown.
+     */
+    private static parseMultiPlayerTimes;
     static excludeFields(fields: string[]): void;
     static includeFields(fields: string[]): void;
     private static extractListField;
